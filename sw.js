@@ -3,7 +3,7 @@
    Network first, cache second. The cache exists so the app keeps working with
    no internet — it must never be the reason an old version stays on screen.
    Bump CACHE whenever index.html / script.js / style.css change. */
-const CACHE = 'soap-generator-v7-2026-08-20';
+const CACHE = 'soap-generator-v8-2026-12-29';
 const ASSETS = [
   './',
   'index.html',
@@ -31,10 +31,12 @@ self.addEventListener('install', e => {
   );
 });
 
+/* Other apps live at the same address and keep their own saved copies here:
+   only this app's older ones are cleared. */
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('soap-generator-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

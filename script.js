@@ -929,6 +929,7 @@ function toggleType(type){
   const i = selected.indexOf(type);
   if (i > -1) selected.splice(i, 1); else selected.push(type);
   syncVisit();
+  markStale();
   saveState();
   if (i === -1){
     const panel = document.getElementById('panel-' + type);
@@ -950,6 +951,7 @@ function removeType(type){
   if (i === -1) return;
   selected.splice(i, 1);
   syncVisit();
+  markStale();
   saveState();
 }
 
@@ -973,13 +975,41 @@ function syncVisit(){
   document.getElementById('empty-state').style.display = any ? 'none' : 'flex';
   document.getElementById('visit-head').style.display  = any ? 'flex' : 'none';
   bar.style.display = any ? 'flex' : 'none';
-  const gen = document.getElementById('visit-generate');
-  gen.textContent = selected.length > 1
-    ? 'Generate Note (' + selected.length + ' reasons)'
-    : 'Generate Note';
+  labelGenerate();
+  const done = document.getElementById('picker-done');
+  done.style.display = any ? '' : 'none';
+  done.textContent = selected.length > 1 ? 'Fill in the ' + selected.length + ' forms' : 'Fill in the form';
+  if (!any) setPicking(true);
   renderChips();
   syncVitals();
   if (!any) hideVisitOut();
+}
+
+/* On a phone the list of reasons and the forms take turns filling the
+   screen. On anything wider both are always visible and this does nothing. */
+function setPicking(on){
+  const shell = document.getElementById('shell');
+  if (shell.classList.contains('picking') === on) return;
+  shell.classList.toggle('picking', on);
+  if (!on) document.getElementById('main-area').scrollTop = 0;
+}
+
+/* The note on screen does not follow the form. Once something changes under
+   it, say so, so an outdated note is not copied by mistake. */
+let noteStale = false;
+function markStale(){
+  if (document.getElementById('visit-out').style.display === 'none') return;
+  setStale(true);
+}
+function setStale(on){
+  noteStale = on;
+  document.getElementById('stale-note').style.display = on ? 'block' : 'none';
+  labelGenerate();
+}
+function labelGenerate(){
+  document.getElementById('visit-generate').textContent =
+    (noteStale ? 'Update Note' : 'Generate Note') +
+    (selected.length > 1 ? ' (' + selected.length + ' reasons)' : '');
 }
 
 function collapsePanel(panel, shut){
@@ -1075,6 +1105,7 @@ function generateVisit(){
 
 function showVisit(text){
   document.getElementById('visit-text').textContent = text;
+  setStale(false);
   const out = document.getElementById('visit-out');
   out.style.display = 'block';
   setTimeout(() => scrollMainTo(out), 50);
@@ -1089,7 +1120,10 @@ function scrollMainTo(el){
   main.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
-function hideVisitOut(){ document.getElementById('visit-out').style.display = 'none'; }
+function hideVisitOut(){
+  document.getElementById('visit-out').style.display = 'none';
+  setStale(false);
+}
 
 function copyVisit(btn){
   const text = document.getElementById('visit-text').textContent;
@@ -1106,9 +1140,10 @@ function copyFallback(text, done){
   ta.value = text;
   document.body.appendChild(ta);
   ta.select();
-  document.execCommand('copy');
+  const ok = document.execCommand('copy');
   document.body.removeChild(ta);
-  done();
+  if (ok) done();
+  else alert('The note could not be copied. Select the text of the note and copy it by hand.');
 }
 
 function clearVisit(){
@@ -1126,7 +1161,7 @@ function clearVisit(){
   const search = document.getElementById('type-search');
   search.value = '';
   filterTypes('');
-  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  writeState();   /* the patient is gone, the compact setting stays */
   document.getElementById('main-area').scrollTop = 0;
 }
 
@@ -1153,19 +1188,28 @@ const SAVE_KEY = 'soap-visit-v2';
 let saveTimer = null;
 function saveState(){
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try {
-      const fields = {};
-      document.querySelectorAll('.form-panel input, .form-panel select, .form-panel textarea').forEach(el => {
-        if (!el.id) return;
-        if (el.type === 'checkbox'){ if (el.checked !== el.defaultChecked) fields[el.id] = el.checked ? 1 : 0; }
-        else if (el.tagName === 'SELECT'){ if (el.selectedIndex !== 0) fields[el.id] = el.value; }
-        else if (el.value !== ''){ fields[el.id] = el.value; }
-      });
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ selected: selected, compact: compactMode, fields: fields }));
-    } catch(e){}
-  }, 400);
+  saveTimer = setTimeout(writeState, 400);
 }
+function writeState(){
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try {
+    const fields = {}, typed = {};
+    document.querySelectorAll('.form-panel input, .form-panel select, .form-panel textarea').forEach(el => {
+      if (!el.id) return;
+      if (el.type === 'checkbox'){ if (el.checked !== el.defaultChecked) fields[el.id] = el.checked ? 1 : 0; }
+      else if (el.tagName === 'SELECT'){ if (el.selectedIndex !== 0) fields[el.id] = el.value; }
+      else if (el.value !== ''){ fields[el.id] = el.value; }
+      if (el.dataset.manual === '1') typed[el.id] = +el.dataset.vitalTs || 0;
+    });
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ selected: selected, compact: compactMode, fields: fields, typed: typed }));
+  } catch(e){}
+}
+/* Closing the app or switching away right after typing must not lose the
+   last few letters to the short wait above. */
+function flushState(){ if (saveTimer) writeState(); }
+window.addEventListener('pagehide', flushState);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushState(); });
 function restoreState(){
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(e){}
@@ -1176,8 +1220,28 @@ function restoreState(){
     if (el.type === 'checkbox') el.checked = !!saved.fields[id];
     else el.value = saved.fields[id];
   });
-  if (saved.compact && !compactMode) toggleMode();
   selected = (saved.selected || []).filter(t => document.getElementById('panel-' + t));
+  restoreTyped(saved);
+  if (saved.compact && !compactMode) toggleMode();
+  setPicking(!selected.length);
+}
+
+/* Which vitals were typed by hand, and which were copied across from another
+   form. Without this, two different readings became one after a reload. Notes
+   saved before this was recorded: readings that differ were typed. */
+function restoreTyped(saved){
+  const mark = (el, ts) => { el.dataset.manual = '1'; el.dataset.vitalTs = String(ts); };
+  if (saved.typed){
+    Object.keys(saved.typed).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) mark(el, saved.typed[id]);
+    });
+    return;
+  }
+  VITAL_KEYS.forEach(key => {
+    const filled = vitalFields(key).filter(el => el.value.trim() && selected.indexOf(el.closest('.form-panel').id.replace('panel-', '')) > -1);
+    if (new Set(filled.map(el => el.value.trim())).size > 1) filled.forEach(el => mark(el, 0));
+  });
 }
 
 /* ── Install as a desktop app ────────────────────────────────────────── */
@@ -1463,12 +1527,14 @@ window.addEventListener('DOMContentLoaded', () => {
           if (panel && panel.classList.contains('active')) other.value = el.value;
         });
       }
+      markStale();
     }
     saveState();
   });
   document.addEventListener('change', e => {
     const card = e.target.closest && e.target.closest('.section-card');
     if (card && typeof card._renderSummary === 'function') card._renderSummary();
+    if (card) markStale();
     saveState();
   });
 
@@ -1498,4 +1564,4 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// build-marker: multi-reason visits + general refill v2 (2026-08-20)
+// build-marker: multi-reason visits + general refill v2 (2026-08-20); phone layout and saving (2026-12-29)
