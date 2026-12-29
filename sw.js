@@ -3,7 +3,7 @@
    Network first, cache second. The cache exists so the app keeps working with
    no internet — it must never be the reason an old version stays on screen.
    Bump CACHE whenever index.html / script.js / style.css change. */
-const CACHE = 'soap-generator-v8-2026-12-29';
+const CACHE = 'soap-generator-v9-2026-12-29';
 const ASSETS = [
   './',
   'index.html',

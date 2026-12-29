@@ -312,7 +312,7 @@ G.anxiety=function(){
   const abnExam=picks([['anx-abnormal-speech','Abnormal speech'],['anx-disorganised','Disorganised thought'],['anx-psychosis-signs','Signs of psychosis']]);
   const plan=picks([['anx-monitor','Monitor for side effects and symptom changes'],['anx-lifestyle2','Lifestyle advice reinforced: sleep, exercise, limit caffeine'],['anx-breathing2','Breathing / relaxation techniques reinforced'],['anx-crisis','Crisis contact information provided'],['anx-referral2','Referral to mental health / counselling placed'],['anx-gad7rep','GAD-7 to be repeated at follow-up']]);
   const gad=v('anx-gad7');const panicVal=v('anx-panic');
-  return `S:\nPatient presents for follow-up of anxiety. ${panicVal} ${sx.length?'Ongoing symptoms include: '+sx.join(', ')+'. ':'No significant ongoing symptoms reported. '}${v('anx-therapy')} ${v('anx-se')}\n\nO:\n${vp('anx-appear')}. Affect: ${vp('anx-affect')}.${abnExam.length?' Abnormal findings: '+abnExam.join(', ')+'.':' Normal speech, logical thought, no evidence of psychosis.'}${gad?' GAD-7: '+gad+'.':''}\n\nA:\n• ${vp('anx-status')}.\n• Safety: ${v('anx-safety')}\n\nP:\n• ${vp('anx-rx')}${med?' ('+med+')':''}.\n${bul(plan)}\n• Follow up in ${vp('anx-fu')}.`;
+  return `S:\nPatient presents for follow-up of anxiety. Anxiety level since last visit: ${vp('anx-mood')}. ${panicVal} ${sx.length?'Ongoing symptoms include: '+sx.join(', ')+'. ':'No significant ongoing symptoms reported. '}${v('anx-therapy')} ${v('anx-se')}\n\nO:\n${vp('anx-appear')}. Affect: ${vp('anx-affect')}.${abnExam.length?' Abnormal findings: '+abnExam.join(', ')+'.':' Normal speech, logical thought, no evidence of psychosis.'}${gad?' GAD-7: '+gad+'.':''}\n\nA:\n• ${vp('anx-status')}.\n• Safety: ${v('anx-safety')}\n\nP:\n• ${vp('anx-rx')}${med?' ('+med+')':''}.\n${bul(plan)}\n• Follow up in ${vp('anx-fu')}.`;
 };
 
 G.thyroid=function(){
@@ -371,7 +371,7 @@ G.kneepain=function(){
   const exam=picks([['kp-effusion','Effusion on exam'],['kp-tender','Joint line tenderness'],['kp-reduced-rom','Reduced range of motion'],['kp-instability','Ligamentous instability on exam'],['kp-neuro-deficit','Neurovascular deficit']]);
   const plan=picks([['kp-reassure','Reassure and educate patient'],['kp-analgesia','Analgesia: acetaminophen / NSAID PRN'],['kp-ice','Ice and elevation for acute swelling'],['kp-physio','Physiotherapy referral for strengthening and mobility'],['kp-weightloss','Weight loss counselled'],['kp-brace','Knee brace / support recommended'],['kp-injection','Corticosteroid / hyaluronic acid injection considered'],['kp-imaging-plan','Further imaging ordered (X-ray / MRI)'],['kp-ortho','Orthopedic referral placed'],['kp-activity-mod','Activity modification advised']]);
   const kpOnset=v('kp-onset');
-  const kpOnsetStr=kpOnset.toLowerCase().includes('onset')?kpOnset:kpOnset+'.';
+  const kpOnsetStr=ensureDot(kpOnset);
   return `S:\nPatient presents with ${vp('kp-side').toLowerCase()} pain for ${vp('kp-duration')}. Onset: ${kpOnsetStr} Location: ${vp('kp-loc')}, character: ${vp('kp-char')}${pain('kp-pain','intensity')}. ${sx.length?'Associated symptoms: '+sx.join(', ')+'. ':'No swelling, locking, giving way, or significant associated symptoms. '}Aggravated by ${vp('kp-aggr')}; relieved by ${vp('kp-relief')}. ${hx.length?'Relevant history: '+hx.join(', ')+'.':'No significant past knee or joint history.'}\n\nO:\n${exam.length?exam.join('. ')+'.':''}\nSpecial tests: ${vp('kp-tests')}.\nImaging: ${vp('kp-xray')}.\n\nA:\n${vp('kp-dx')}.\n\nP:\n${bul(plan)}\n• Follow up in ${vp('kp-fu')}.`;
 };
 
@@ -492,7 +492,7 @@ anxiety() {
   const sx=picks([['anx-worry','worry'],['anx-restless','restlessness'],['anx-fatigue','fatigue'],['anx-concentration','poor concentration'],['anx-irritable','irritability'],['anx-muscle','muscle tension'],['anx-sleep','sleep disturbance'],['anx-avoidance','avoidance']]);
   const plan=picks([['anx-monitor','Monitor sx'],['anx-lifestyle2','Lifestyle reinforced'],['anx-breathing2','Breathing/relaxation reinforced'],['anx-crisis','Crisis line provided'],['anx-referral2','Mental health referral'],['anx-gad7rep','GAD-7 at f/u']]);
   const gad=v('anx-gad7');const panicVal=v('anx-panic');
-  return `S: F/u anxiety.${!panicVal.toLowerCase().startsWith('no panic')?' '+panicVal:''}${sx.length?' Sx: '+sx.join(', ')+'.':''} ${vp('anx-therapy')}.${!v('anx-se').toLowerCase().startsWith('no')?' '+v('anx-se'):''}\n\nO: ${vp('anx-appear')}.${gad?' GAD-7: '+gad+'.':''}\n\nA: ${vp('anx-status')}.\n\nP:\n• ${vp('anx-rx')}${med?' ('+med+')':''}.\n${bul(plan)}\n• F/u ${vp('anx-fu')}.`;
+  return `S: F/u anxiety. Anxiety level: ${vp('anx-mood')}.${!panicVal.toLowerCase().startsWith('no panic')?' '+panicVal:''}${sx.length?' Sx: '+sx.join(', ')+'.':''} ${vp('anx-therapy')}.${!v('anx-se').toLowerCase().startsWith('no')?' '+v('anx-se'):''}\n\nO: ${vp('anx-appear')}.${gad?' GAD-7: '+gad+'.':''}\n\nA: ${vp('anx-status')}.\n\nP:\n• ${vp('anx-rx')}${med?' ('+med+')':''}.\n${bul(plan)}\n• F/u ${vp('anx-fu')}.`;
 },
 
 t2dm() {
@@ -607,7 +607,7 @@ ocp() {
   const contra=picks([['ocp-smoke','smoker \u226535y'],['ocp-aura','migraine with aura'],['ocp-dvt','DVT/PE hx'],['ocp-liver','liver disease'],['ocp-htn','uncontrolled HTN'],['ocp-pregnant','pregnant'],['ocp-bf','breastfeeding'],['ocp-cvd','CVD']]);
   const counsel=picks([['ocp-options','Options discussed'],['ocp-howto','Use and timing explained'],['ocp-missed','Missed pill instructions'],['ocp-se','Side effects reviewed'],['ocp-sti','STI prevention — condoms advised'],['ocp-bp-check','BP monitoring while on OCP'],['ocp-interact','Drug interactions reviewed'],['ocp-fertility','Return to fertility discussed']]);
   const rx=v('ocp-rx');const oVits=vits([[v('ocp-bp'),'BP'],[v('ocp-bmi'),'BMI']]);
-  return `S: OCP counselling.${contra.length?' Contraindications: '+contra.join(', ')+'.':''}\n\nO: ${oVits||'Vitals stable'}.\n\nA: ${vp('ocp-suit')}.\n\nP:\n${rx?'• '+rx+'.\n':''}${bul(counsel)}\n• F/u ${vp('ocp-fu')}.`;
+  return `S: OCP counselling.${contra.length?' Contraindications: '+contra.join(', ')+'.':''}\n\nO: ${oVits?oVits+'.':v('ocp-exam').startsWith('Elevated BP')?'':'Vitals stable.'}\n\nA: ${vp('ocp-suit')}.\n\nP:\n${rx?'• '+rx+'.\n':''}${bul(counsel)}\n• F/u ${vp('ocp-fu')}.`;
 },
 
 handpain() {
@@ -663,7 +663,7 @@ medrx() {
   const actions=picks([['mr-no-change','No changes — regimen appropriate'],['mr-stopped-med','Medication stopped — details in chart'],['mr-dose-change','Dose adjusted — details in chart'],['mr-new-med','New medication started — details in chart'],['mr-switched','Medication switched — details in chart'],['mr-counselled','Patient counselled on all medications'],['mr-adherence-plan','Adherence strategy discussed'],['mr-pharmacist','Pharmacist referral / MedsCheck'],['mr-labs','Labs ordered for monitoring'],['mr-reconciled','Medication list reconciled and updated']]);
   const oVits=vits([[v('mr-bp'),'BP'],[v('mr-hr'),'HR'],[v('mr-wt'),'wt'],[v('mr-egfr'),'eGFR']]);
   const allergies=v('mr-allergies');
-  return `S: ${v('mr-reason')} ${vp('mr-count')} medications. ${v('mr-adherence')}${concerns.length?' Concerns: '+concerns.join(', ')+'.':''}${allergies?' Allergies: '+allergies+'.':''}\n\nO: ${oVits||'Vitals as per chart'}.${findings.length?'\nFindings: '+findings.join(', ')+'.':''}\n\nA: ${vp('mr-safety')}.\n\nP:\n${bul(actions)}\n• F/u: ${vp('mr-fu')}.`;
+  return `S: ${v('mr-reason')} ${vp('mr-count')}. ${v('mr-adherence')}${concerns.length?' Concerns: '+concerns.join(', ')+'.':''}${allergies?' Allergies: '+allergies+'.':''}\n\nO: ${oVits||'Vitals as per chart'}.${findings.length?'\nFindings: '+findings.join(', ')+'.':''}\n\nA: ${vp('mr-safety')}.\n\nP:\n${bul(actions)}\n• F/u: ${vp('mr-fu')}.`;
 }
 
 }; // end C
@@ -678,7 +678,8 @@ function tidy(t) {
     .replace(/\.{2,}/g, '.')
     .replace(/[ \t]{2,}/g, ' ')
     .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n[ \t]+/g, '\n');
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/• Follow up in (?=\D)/g, '• Follow up: ');
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -809,19 +810,20 @@ function dedupeSentences(text){
 }
 
 /* One set of vitals per visit, however many forms recorded them */
-const VITAL_RE = /\b(BP|HR|Weight|Wt|Temp|RR|SpO2|O2 sat)\s*:\s*[^,.;\n]+/gi;
+const VITAL_RE = /\b(BP|HR|Weight|Wt|Temp|RR|SpO2|O2 sat)\s*:\s*[^,.;\n]+(?:\.\d[^,.;\n]*)*/gi;
 function dedupeVitals(text){
   const seen = new Set();
   let out = text.replace(VITAL_RE, m => {
-    const key = m.toLowerCase().replace(/\s+/g, ' ').trim();
+    const key = m.toLowerCase().replace(/\s+/g, ' ').replace(/ bpm$/, '').trim();
     if (seen.has(key)) return '\u0000';
     seen.add(key);
     return m;
   });
   return out
     .replace(/\s*,\s*\u0000/g, '')
-    .replace(/\u0000\s*,\s*/g, '')
-    .replace(/\u0000/g, '');
+    .replace(/\u0000\s*[,.]\s*/g, '')
+    .replace(/\u0000/g, '')
+    .split('\n').filter(l => l.trim()).join('\n');
 }
 
 /* Second and later reasons read as part of the same visit, not a new note */
@@ -838,6 +840,111 @@ function linkOpener(s){
     .replace(/^Patient is here for /i,               'Also here for ');
 }
 
+/* ── Compact mode keeps every answer that is not the normal one ─────────
+   Its generators leave these out. An answer still on its default, or a box
+   left blank, adds nothing, so a routine compact note stays as short as
+   before. [field id, words to put in front] */
+const COMPACT_ALSO = {
+  'refill':     { A: [['rx-notes']] },
+  'depression': { S: [['dep-si']], O: [['dep-psych']] },
+  'dep-initial':{ S: [['di-pmh'], ['di-fmh'], ['di-meds', 'Current meds / allergies: ']], A: [['di-safety', 'Safety: ']] },
+  'anx-initial':{ S: [['ai-avoidance'], ['ai-trigger', 'Trigger: '], ['ai-pmh'], ['ai-etoh'], ['ai-meds', 'Current meds / allergies: ']],
+                  O: [['ai-affect', 'Affect: '], ['ai-abnormal-speech'], ['ai-disorganised'], ['ai-psychosis-signs']],
+                  A: [['ai-safety', 'Safety: ']] },
+  'anxiety':    { O: [['anx-affect', 'Affect: '], ['anx-abnormal-speech'], ['anx-disorganised'], ['anx-psychosis-signs']],
+                  A: [['anx-safety', 'Safety: ']] },
+  't2dm':       { A: [['dm-hypoglycemia'], ['dm-tol']] },
+  'htn':        { A: [['htn-concerns']] },
+  'thyroid':    { S: [['thy-medchanges', 'Med changes: ']], A: [['thy-tol']] },
+  'gerd':       { S: [['gerd-control'], ['gerd-triggers', 'Triggers: ']], A: [['gerd-redflag']] },
+  'inr':        { O: [['inr-bp', 'BP: ']] },
+  'backpain':   { S: [['bp-hx']] },
+  'headache':   { S: [['ha-hx']] },
+  'cold':       { S: [['cold-cp'], ['cold-pmh']], O: [['cold-bp', 'BP: '], ['cold-rr', 'RR: ']] },
+  'uti':        { S: [['uti-recurrent'], ['uti-pregnant', 'Pregnancy status: '], ['uti-allergies', 'Allergies: ']] },
+  'child':      { S: [['ch-concerns']] },
+  'ocp':        { S: [['ocp-periods'], ['ocp-meds']], O: [['ocp-exam']] },
+  'ihd':        { S: [['ihd-angina-freq']], O: [['ihd-spo2', 'SpO2: ']] },
+  'hf':         { S: [['hf-weight-mon'], ['hf-fluid']], O: [['hf-rr', 'RR: '], ['hf-invx']] },
+  'labs':       { S: [['lab-meds', 'Current meds: ']] },
+  'medrx':      { S: [['mr-meds', 'Meds: ']], A: [['mr-poly']] }
+};
+function answerText(id){
+  const el = document.getElementById(id);
+  if (!el) return '';
+  if (el.type === 'checkbox') return el.checked && !el.defaultChecked ? el.parentElement.textContent.trim() : '';
+  if (el.tagName === 'SELECT') return el.selectedIndex > 0 ? v(id).replace(' (see below)', '') : '';
+  return v(id).replace(/\s*\n\s*/g, ', ');
+}
+function addAnswers(type, note){
+  const extra = COMPACT_ALSO[type];
+  const p = extra && splitNote(note);
+  if (!p) return note;
+  let added = false;
+  Object.keys(extra).forEach(k => extra[k].forEach(([id, before]) => {
+    const text = answerText(id);
+    if (!text) return;
+    added = true;
+    p[k] += ' ' + (before || '') + ensureDot(text);
+  }));
+  return added ? 'S: ' + p.S + '\n\nO: ' + p.O + '\n\nA: ' + p.A + '\n\nP:\n' + p.P : note;
+}
+
+/* ── One note must not deny what it also reports ────────────────────────
+   Each form writes its own "denies ..." list, unaware of the others. When
+   another reason in the same visit reports that symptom or finding, it is
+   taken out of the denial. Nothing that was ticked or typed is removed. */
+const SYMPTOMS = [
+  ['headache',            /^$/,                              'headache'],
+  ['chest pain',          /^(cold-cp|htn-cp|ihd-angina)$/,   'chestpain'],
+  ['shortness of breath', /-sob(-rest|-exert)?$/],
+  ['fatigue',             /-fatigue$/],
+  ['dizziness',           /-(dizzy|dizziness)$/],
+  ['palpitations',        /-(palp|palpitations)$/],
+  ['nausea',              /-nausea$/],
+  ['vomiting',            /-(vomit|vomiting)$/],
+  ['fever',               /^(cold|uti)-fever$/]
+];
+const NORMAL_EXAM = [
+  [/-(lungs-abn|crackles|resp-abn)$/, /Chest clear, no oedema\./g, 'No oedema.'],
+  [/^(htn-edema|ihd-edema-exam|inr-edema)$/, /Chest clear, no oedema\./g, 'Chest clear.'],
+  [/-(lungs-abn|crackles|resp-abn)$/, /(Lungs:? clear( to auscultation)?|Chest clear)\.\s*/gi, ''],
+  [/-(murmur|cardiac-abn)$/,          /(CV normal|(CV: )?regular rate and rhythm(, no murmurs?)?)\.\s*/gi, ''],
+  [/^(htn-edema|ihd-edema-exam|hf-edema-exam|inr-edema)$/, /No (peripheral )?o?edema\.\s*/gi, ''],
+  [/-(acute-distress|general-abn)$/,  /(Gen: NAD|No acute distress)\.\s*/gi, '']
+];
+/* Reasons that mean the patient is already taking something */
+const ON_MEDS = ['refill','t2dm','htn','thyroid','gerd','inr','ihd','hf','depression','anxiety','medrx'];
+const ALLERGY_BOX = { 'dep-initial':'di-meds', 'anx-initial':'ai-meds', 'uti':'uti-allergies', 'medrx':'mr-allergies' };
+
+function undeny(text, word){
+  return text.split('\n').map(line => line.replace(/[^.]*\./g, s => {
+    if (!/^\s*(Denies|No|Reports no)\s/.test(s) || s.indexOf(word) === -1) return s;
+    return s
+      .replace(new RegExp('([^,]+), ([^,]+), or ' + word + ', and '), '$1 or $2, and ')
+      .replace(new RegExp('\\b' + word + ', (or )?', ''), '$1')
+      .replace(new RegExp(', or ' + word + '\\b'), '')
+      .replace(/^(\s*(?:Denies|No|Reports no) [^,]+), (?!and )(?:or )?([^,]+?)((?: reported)?\.)$/, '$1 or $2$3');
+  })).join('\n');
+}
+function reconcile(parts){
+  const ticked = parts.map(x => [...document.querySelectorAll('#panel-' + x.type + ' input[type="checkbox"]')]
+    .filter(el => el.checked).map(el => el.id));
+  parts.forEach((x, i) => {
+    const others = parts.filter((_, j) => j !== i);
+    const has = re => ticked.some((ids, j) => j !== i && ids.some(id => re.test(id)));
+    SYMPTOMS.forEach(([word, re, type]) => {
+      if (has(re) || others.some(o => o.type === type)) x.p.S = undeny(x.p.S, word);
+    });
+    NORMAL_EXAM.forEach(([re, normal, by]) => { if (has(re)) x.p.O = x.p.O.replace(normal, by); });
+
+    const allergyTyped = others.some(o => ALLERGY_BOX[o.type] && v(ALLERGY_BOX[o.type]));
+    if (allergyTyped || others.some(o => ON_MEDS.indexOf(o.type) > -1))
+      x.p.S = x.p.S.replace(/No current medications or known allergies\./g, 'No known allergies.');
+    if (allergyTyped) x.p.S = x.p.S.replace(/\s*No known allergies\./g, '');
+  });
+}
+
 /* ── The merge itself ────────────────────────────────────────────────── */
 function mergeNotes(items){
   const parts = [];
@@ -846,6 +953,7 @@ function mergeNotes(items){
     if (!p) return null;                  // unexpected shape — caller falls back
     parts.push({ type: it.type, p: p });
   }
+  reconcile(parts);
 
   /* Subjective — one running account of the visit */
   let S = compactMode
@@ -1085,7 +1193,7 @@ function generateVisit(){
   selected.forEach(t => {
     const gen = set[t];
     if (typeof gen !== 'function'){ failed.push(sidebarLabel(t) + ' — not available in ' + (compactMode ? 'compact' : 'full') + ' mode'); return; }
-    try { items.push({ type: t, note: gen() }); }
+    try { items.push({ type: t, note: compactMode ? addAnswers(t, gen()) : gen() }); }
     catch (err){ console.error('Note generation failed for ' + t, err); failed.push(sidebarLabel(t) + ' — ' + err.message); }
   });
   if (!items.length){
